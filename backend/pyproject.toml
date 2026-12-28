@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "release-radar-backend"
+version = "0.1.0"
+description = "Release Radar AWS Lambda backend (API + multi-source media release ingestion)"
+requires-python = ">=3.12"
+# Runtime dependencies are strictly Python 3.12 stdlib + AWS Lambda's built-in boto3.
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "boto3>=1.35.0",
+  "moto[dynamodb,ssm]>=5.0.0",
+  "mypy>=1.13.0",
+  "pytest>=8.3.0",
+  "ruff>=0.8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"release_radar" = ["py.typed"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 108
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["UP038"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+packages = ["release_radar"]
+strict = false
+check_untyped_defs = true
+warn_unused_ignores = true
+ignore_missing_imports = true
