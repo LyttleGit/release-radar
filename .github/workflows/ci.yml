@@ -13,6 +13,32 @@ env:
   TF_VERSION: "1.17.3"
 
 jobs:
+  backend-python:
+    name: Backend Lint, Typecheck & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Install backend dev dependencies
+        run: pip install -e "backend[dev]"
+
+      - name: Ruff lint check
+        run: ruff check --config backend/pyproject.toml backend/src backend/tests
+
+      - name: Mypy type check
+        run: mypy --config-file backend/pyproject.toml
+
+      - name: Pytest (unit + moto integration)
+        run: pytest -c backend/pyproject.toml -v
+
   terraform-static:
     name: Terraform Format, Validate & Test
     runs-on: ubuntu-latest
@@ -43,7 +69,7 @@ jobs:
 
   terraform-plan:
     name: Terraform Plan (PR)
-    needs: terraform-static
+    needs: [backend-python, terraform-static]
     if: >-
       github.event_name == 'pull_request' &&
       vars.AWS_PLAN_ROLE_ARN != '' &&

@@ -311,10 +311,10 @@ Assumptions for a single personal user:
 
 ## Phased Implementation Roadmap
 
-### Phase 1: Foundation & Architecture *(Current Phase)*
+### Phase 1: Foundation & Architecture *(Completed)*
 - [x] Define end-to-end serverless AWS architecture, security posture, and cost model (`README.md`).
 - [x] Specify single-table DynamoDB schema (`PK`/`SK` + GSIs), HTTP API route contract, and provider rate-limiting/deduplication rules (`docs/architecture.md`).
-- [ ] **Review & Sign-Off** before scaffolding infrastructure or application code.
+- [x] **Review & Sign-Off** before scaffolding infrastructure or application code.
 
 ### Phase 2: Terraform Infrastructure & GitHub OIDC *(Authored & Statically Validated)*
 - [x] Scaffold modular `/infra` directory (`dynamodb`, `cognito_auth`, `custom_domain`, `frontend_cdn`, `api_lambda`, `ingestion_pipeline`, `github_oidc`) targeting **`eu-west-2` (London)** by default (with `us-east-1` ACM alias for CloudFront when a custom domain is enabled) and remote S3 backend (`use_lockfile = true`).
@@ -322,14 +322,14 @@ Assumptions for a single personal user:
 - [x] Configure private S3 + CloudFront OAC, locked-down Cognito User Pool, EventBridge Scheduler + SQS DLQ, and `.github/workflows/{ci,deploy}.yml` using OIDC role assumption.
 - [x] Statically validate (`terraform fmt -check`, `terraform validate`, `terraform test` with mock providers); first AWS `bootstrap` & `prod` apply pending by owner (see [`infra/README.md`](./infra/README.md)).
 
-### Phase 3: Backend Ingestion Engine & HTTP API (Python 3.12 — `stdlib + boto3` only)
-- [ ] Implement DynamoDB repository layer, SSM secret loader, and structured logging.
-- [ ] Build the extensible `MusicReleaseProvider` interface plus **Spotify** (artist discovery + releases), **MusicBrainz** (1 req/s rate-limited MBID resolver + release-groups), **Discogs** (60 req/min PAT artist resolver + releases), and a **Bandcamp RSS** provider stub.
-- [ ] Implement the 3-stage music release deduplicator (artist/title normalization, barcode + fuzzy date-window matching, source badge unioning, and user-state-preserving idempotent upserts).
-- [ ] Implement **TMDB** search & `next_episode_to_air` / season air-date ingestion and **IGDB** games search & release-date ingestion.
-- [ ] Build API Gateway HTTP API handlers (`/v1/releases`, `PATCH /v1/releases/{id}`, `/v1/search/{tv,games}`, `/v1/tracked/{tv,games}`, `/v1/artists`, `/v1/sync`) with comprehensive `pytest` + `moto` test coverage.
+### Phase 3: Backend Ingestion Engine & HTTP API *(Completed — Python 3.12 `stdlib + boto3`)*
+- [x] Implement DynamoDB repository layer, SSM secret loader, and structured logging.
+- [x] Build the extensible `MusicReleaseProvider` interface plus **Spotify** (artist discovery + releases), **MusicBrainz** (1 req/s rate-limited MBID resolver + release-groups), **Discogs** (60 req/min PAT artist resolver + releases), and a **Bandcamp RSS** provider implementation.
+- [x] Implement the 3-stage music release deduplicator (artist/title normalization, barcode + fuzzy date-window matching, source badge unioning, and user-state-preserving idempotent upserts).
+- [x] Implement **TMDB** search & `next_episode_to_air` / season air-date ingestion and **IGDB** games search & release-date ingestion.
+- [x] Build API Gateway HTTP API handlers (`/v1/releases`, `PATCH /v1/releases/{id}`, `/v1/search/{tv,games}`, `/v1/tracked/{tv,games}`, `/v1/artists`, `/v1/sync`, `/v1/sync/status`) with unit, end-to-end integration, and `moto` AWS tests.
 
-### Phase 4: Mobile-First PWA Frontend (React + Vite + TypeScript)
+### Phase 4: Mobile-First PWA Frontend (React + Vite + TypeScript) *(Next Phase)*
 - [ ] Scaffold Vite + React + TypeScript + Tailwind PWA with installable manifest, offline app-shell caching, and Cognito SRP sign-in screen.
 - [ ] Build the unified chronological feed grouped by **This Week**, **Next 30 Days**, **Recently Dropped (Last 14 Days)**, and **Later** with sticky filter chips (`All`, `Music`, `TV`, `Games`).
 - [ ] Build release cards featuring cover artwork, multi-source detection badges (`Spotify`, `MusicBrainz`, `Discogs`), deep links, and optimistic **Mark as Seen / Dismiss** toggles.
