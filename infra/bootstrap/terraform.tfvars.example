@@ -1,0 +1,6 @@
+aws_region                  = "eu-west-2"
+project_name                = "release-radar"
+github_repository           = "LyttleGit/release-radar"
+github_environment          = "production"
+create_github_oidc_provider = true
+# state_bucket_name         = null

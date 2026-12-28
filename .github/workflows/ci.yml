@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  TF_VERSION: "1.17.3"
+
+jobs:
+  terraform-static:
+    name: Terraform Format, Validate & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive infra
+
+      - name: Validate and test bootstrap
+        run: |
+          terraform -chdir=infra/bootstrap init -backend=false -input=false
+          terraform -chdir=infra/bootstrap validate
+          terraform -chdir=infra/bootstrap test
+
+      - name: Validate and test prod
+        run: |
+          terraform -chdir=infra/environments/prod init -backend=false -input=false
+          terraform -chdir=infra/environments/prod validate
+          terraform -chdir=infra/environments/prod test
+
+  terraform-plan:
+    name: Terraform Plan (PR)
+    needs: terraform-static
+    if: >-
+      github.event_name == 'pull_request' &&
+      vars.AWS_PLAN_ROLE_ARN != '' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      TF_VAR_owner_email: ${{ vars.OWNER_EMAIL }}
+      TF_VAR_alarm_email: ${{ vars.ALARM_EMAIL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: eu-west-2
+          role-session-name: release-radar-plan-${{ github.run_id }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Terraform Init
+        run: terraform -chdir=infra/environments/prod init -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" -input=false
+
+      - name: Terraform Plan
+        run: terraform -chdir=infra/environments/prod plan -lock=false -input=false -no-color
