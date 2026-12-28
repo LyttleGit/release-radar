@@ -1,0 +1,15 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+backend.hcl
+*.auto.tfvars
+infra/bootstrap/terraform.tfvars
+.build/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+.DS_Store
