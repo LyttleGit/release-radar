@@ -95,15 +95,19 @@ class SsmSecretStore:
                 WithDecryption=True,
             )
             for param in resp.get("Parameters", []):
-                name = param.get("Name", "")
-                rel = full_to_rel.get(name)
-                if rel is not None:
-                    fetched[rel] = _normalize_secret_value(param.get("Value"))
+                name = param.get("Name")
+                if not isinstance(name, str):
+                    continue
+                fetched_rel = full_to_rel.get(name)
+                if fetched_rel is not None:
+                    fetched[fetched_rel] = _normalize_secret_value(param.get("Value"))
 
             for invalid_name in resp.get("InvalidParameters", []):
-                rel = full_to_rel.get(invalid_name)
-                if rel is not None:
-                    fetched[rel] = None
+                if not isinstance(invalid_name, str):
+                    continue
+                invalid_rel = full_to_rel.get(invalid_name)
+                if invalid_rel is not None:
+                    fetched[invalid_rel] = None
 
             for rel in chunk_rels:
                 fetched.setdefault(rel, None)

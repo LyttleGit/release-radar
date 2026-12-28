@@ -6,7 +6,6 @@ build-backend = "setuptools.build_meta"
 name = "release-radar-backend"
 version = "0.1.0"
 description = "Release Radar AWS Lambda backend (API + multi-source media release ingestion)"
-readme = "../README.md"
 requires-python = ">=3.12"
 # Runtime dependencies are strictly Python 3.12 stdlib + AWS Lambda's built-in boto3.
 dependencies = []
@@ -22,6 +21,9 @@ dev = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"release_radar" = ["py.typed"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

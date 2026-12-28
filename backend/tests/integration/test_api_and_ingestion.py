@@ -18,6 +18,7 @@ from release_radar.providers.discogs import DiscogsProvider
 from release_radar.providers.musicbrainz import MusicBrainzProvider
 from release_radar.providers.spotify import SpotifyProvider
 from release_radar.providers.tmdb import TmdbProvider
+
 from tests.fakes import (
     FakeDynamoDbClient,
     FakeHttpTransport,

@@ -14,6 +14,7 @@ from release_radar.db.models import (
     bucket_releases_for_timeline,
     normalize_sort_date,
 )
+
 from tests.fakes import FakeSsmClient
 
 

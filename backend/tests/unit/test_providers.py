@@ -14,6 +14,7 @@ from release_radar.providers.igdb import IgdbProvider
 from release_radar.providers.musicbrainz import MusicBrainzProvider
 from release_radar.providers.spotify import SpotifyProvider
 from release_radar.providers.tmdb import TmdbProvider
+
 from tests.fakes import FakeHttpTransport
 
 TEST_UA = "ReleaseRadar/0.1.0 ( https://github.com/LyttleGit/release-radar )"

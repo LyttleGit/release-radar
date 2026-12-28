@@ -177,8 +177,12 @@ class TmdbProvider:
 
         # Check upcoming season premiere dates where Episode 1 metadata isn't populated yet.
         for season in seasons_raw:
-            s_num = season.get("season_number")
-            if not isinstance(s_num, int) or s_num <= 0 or s_num in seasons_with_episode_card:
+            season_num = season.get("season_number")
+            if (
+                not isinstance(season_num, int)
+                or season_num <= 0
+                or season_num in seasons_with_episode_card
+            ):
                 continue
             air_raw = season.get("air_date")
             if not air_raw:
@@ -189,8 +193,8 @@ class TmdbProvider:
             ):
                 continue
 
-            cid = f"TMDB_{tmdb_id}_S{s_num:02d}_PREMIERE"
-            season_name = str(season.get("name") or f"Season {s_num}").strip()
+            cid = f"TMDB_{tmdb_id}_S{season_num:02d}_PREMIERE"
+            season_name = str(season.get("name") or f"Season {season_num}").strip()
             subtitle = (
                 f"{season_name} Premiere"
                 if "premiere" not in season_name.lower()
@@ -199,7 +203,7 @@ class TmdbProvider:
             season_poster = (
                 _tmdb_image_url(season.get("poster_path"), TMDB_IMAGE_W500) or poster_url
             )
-            season_url = f"{show_url}/season/{s_num}"
+            season_url = f"{show_url}/season/{season_num}"
 
             releases_by_cid[cid] = CanonicalRelease(
                 category="TV",
