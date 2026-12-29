@@ -1,3 +1,16 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+*.auto.tfvars
+**/terraform.tfvars
+**/backend.hcl
+!**/terraform.tfvars.example
+!**/backend.hcl.example
+
 # Secrets & local auth
 .env
 .env.*
@@ -7,16 +20,20 @@
 *token*.json
 *secret*
 
-# Terraform local overrides (nested)
-**/terraform.tfvars
-**/backend.hcl
-!**/terraform.tfvars.example
-!**/backend.hcl.example
-
-# Python / Node / OS noise
+# Build & Python
+.build/
+__pycache__/
+*.pyc
 .venv/
 venv/
 *.egg-info/
+
+# Frontend / Node
+node_modules/
+dist/
 .vite/
 *.tsbuildinfo
+
+# OS
+.DS_Store
 Thumbs.db
