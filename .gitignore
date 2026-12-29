@@ -1,15 +1,39 @@
+# Terraform
 .terraform/
 *.tfstate
 *.tfstate.*
 *.tfplan
 tfplan
 crash.log
-backend.hcl
 *.auto.tfvars
-infra/bootstrap/terraform.tfvars
+**/terraform.tfvars
+**/backend.hcl
+!**/terraform.tfvars.example
+!**/backend.hcl.example
+
+# Secrets & local auth
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*token*.json
+*secret*
+
+# Build & Python
 .build/
 __pycache__/
 *.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Frontend / Node
 node_modules/
 dist/
+.vite/
+*.tsbuildinfo
+
+# OS
 .DS_Store
+Thumbs.db
