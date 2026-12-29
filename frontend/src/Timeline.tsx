@@ -45,8 +45,8 @@ export default function Timeline({ onSignOut }: { onSignOut: () => void }) {
     const patch = (seen: boolean) =>
       setData((d) => d && {
         ...d,
-        sections: Object.fromEntries(Object.entries(d.sections).map(([k, v]) =>
-          [k, v.map((x) => (x.release_id === r.release_id ? { ...x, is_seen: seen } : x))])) as T['sections'],
+        sections: Object.fromEntries(Object.entries(d.sections ?? {}).map(([k, v]) =>
+          [k, (v ?? []).map((x) => (x.release_id === r.release_id ? { ...x, is_seen: seen } : x))])) as T['sections'],
       })
     patch(next)
     try { await api.patchRelease(r.release_id, { is_seen: next }) } catch { patch(!next) }
@@ -55,8 +55,8 @@ export default function Timeline({ onSignOut }: { onSignOut: () => void }) {
   async function dismiss(r: Release) {
     setData((d) => d && {
       ...d,
-      sections: Object.fromEntries(Object.entries(d.sections).map(([k, v]) =>
-        [k, v.filter((x) => x.release_id !== r.release_id)])) as T['sections'],
+      sections: Object.fromEntries(Object.entries(d.sections ?? {}).map(([k, v]) =>
+        [k, (v ?? []).filter((x) => x.release_id !== r.release_id)])) as T['sections'],
     })
     try { await api.patchRelease(r.release_id, { is_dismissed: true }) } catch { load() }
   }
@@ -80,7 +80,7 @@ export default function Timeline({ onSignOut }: { onSignOut: () => void }) {
         {err && <p className="error">{err}</p>}
         {!data && !err && <p className="muted">Loading…</p>}
         {data && SECTIONS.map(([key, label]) => {
-          const items = data.sections[key] ?? []
+          const items = data.sections?.[key] ?? []
           if (!items.length) return null
           return (
             <section key={key}>
@@ -111,7 +111,7 @@ export default function Timeline({ onSignOut }: { onSignOut: () => void }) {
             </section>
           )
         })}
-        {data && Object.values(data.sections).every((s) => !s.length) && <p className="muted">Nothing here yet.</p>}
+        {data && Object.values(data.sections ?? {}).every((s) => !s?.length) && <p className="muted">Nothing here yet.</p>}
       </main>
     </>
   )

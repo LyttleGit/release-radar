@@ -1,6 +1,7 @@
 import { getToken, signOut } from './auth'
 
-const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+const RAW_BASE = (import.meta.env.VITE_API_URL ?? import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
+const BASE = RAW_BASE && !RAW_BASE.endsWith('/v1') ? `${RAW_BASE}/v1` : RAW_BASE
 
 export type Category = 'MUSIC' | 'TV' | 'GAMES'
 export interface Release {
@@ -31,8 +32,19 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
     headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data?.error?.message ?? `Request failed (${res.status})`)
+  const text = await res.text()
+  let data: unknown = {}
+  if (text) {
+    try {
+      data = JSON.parse(text)
+    } catch {
+      if (res.ok) throw new Error(`Unexpected non-JSON response from API (${res.status})`)
+    }
+  }
+  if (!res.ok) {
+    const msg = (data as { error?: { message?: string } })?.error?.message
+    throw new Error(msg ?? `Request failed (${res.status})`)
+  }
   return data as T
 }
 
